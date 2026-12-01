@@ -284,7 +284,7 @@ RIFLESSIONE = {
     "description": "Il modello di base per scrivere a partire dal pensiero del giorno: la citazione, lo spunto che l'accompagnava e la tua riflessione.",
     "templates": [
         {
-            "slug": "riflessione_pensiero", "name": "Riflessione", "category": "diario", "icon": "FORMAT_QUOTE", "color": "#8A2BE2", "area": "personale",
+            "slug": "riflessione_pensiero", "name": "Meletē", "category": "diario", "icon": "FORMAT_QUOTE", "color": "#8A2BE2", "area": "personale",
             "description": "Scrivi a partire dal pensiero del giorno: la citazione e lo spunto restano nella voce.",
             "blocks": [block("citazione", "quote", "Il pensiero"), block("riflessione", "longtext", "La mia riflessione")],
         },
