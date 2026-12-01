@@ -5,27 +5,19 @@
   "voci": [
     {
       "tipo": "nuovo",
-      "testo": "Il pensiero del giorno ora si può toccare: si apre una scheda con la citazione, da dove viene, la fonte e, con «Leggi l'originale», il testo originale."
+      "testo": "Il pensiero del giorno ora si può toccare: si apre una scheda con la citazione, da dove viene, la fonte e «Leggi l'originale»."
     },
     {
       "tipo": "nuovo",
-      "testo": "Le citazioni sono 366, di autori di ogni epoca e campo: filosofia, scienza, politica, letteratura, arte, saggezza popolare. Quando una traduzione non è nostra, ne trovi il nome."
+      "testo": "Ogni citazione ha degli spunti per riflettere: domande, dilemmi, esperimenti mentali, piccole azioni. Se ne vede uno alla volta; «Un altro spunto» ne mostra un altro."
     },
     {
       "tipo": "nuovo",
-      "testo": "Ogni citazione ha da uno a sei spunti per riflettere: domande, dilemmi, esperimenti mentali, piccole azioni da fare oggi. Se ne vede uno alla volta; «Un altro spunto» ne mostra un altro."
+      "testo": "Puoi scrivere una riflessione a partire dal pensiero del giorno: tocca «Scrivi la tua riflessione» e si apre una voce con la citazione, lo spunto e il tuo testo. Con «Usa un altro modello» scrivi con un modello tuo."
     },
     {
       "tipo": "nuovo",
-      "testo": "Una citazione non torna prima di sette giorni, e quando torna ti propone uno spunto che non hai ancora visto."
-    },
-    {
-      "tipo": "nuovo",
-      "testo": "«Scrivi la tua riflessione» crea una voce con la citazione, lo spunto e il tuo testo. Con «Usa un altro modello» puoi scrivere con un modello tuo."
-    },
-    {
-      "tipo": "nuovo",
-      "testo": "Nuovo blocco «Citazione»: aggiungilo a qualsiasi modello, oppure dal modulo di una voce scegli «Usa il pensiero di oggi»."
+      "testo": "Abbiamo aggiunto il blocco «Citazione»: mettilo in qualsiasi modello, oppure dal modulo di una voce scegli «Usa il pensiero di oggi»."
     }
   ]
 }
