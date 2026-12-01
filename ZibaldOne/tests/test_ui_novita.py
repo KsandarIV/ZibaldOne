@@ -54,3 +54,25 @@ def test_the_label_is_only_decoration_and_the_star_is_the_button() -> None:
     label, star_stack = row.controls
     assert label.content.value == "Novità" and label.on_click is None
     assert star_stack.controls[0].on_click is not None
+
+
+def test_graphics_notice_waits_for_the_notes_or_an_hour_and_stops_at_0_4_0(ready: Path) -> None:
+    assert not novita.graphics_notice_due(ready, "0.3.6.3", now=1000.0)  # first start: the hour begins
+    assert not novita.graphics_notice_due(ready, "0.3.6.3", now=1000.0 + 3599)
+    assert novita.graphics_notice_due(ready, "0.3.6.3", now=1000.0 + 3600)
+    assert not novita.graphics_notice_due(ready, "0.4.0", now=1000.0 + 9999)
+    novita.set_graphics_notice_small(ready, True)
+    assert novita.graphics_notice_small(ready)
+
+
+def test_graphics_notice_shows_after_the_notes_and_never_while_writing(ready: Path) -> None:
+    shell = Shell(FakePage(), ready)
+    shell.start("/oggi")
+    assert not shell.notice.visible
+    shell.navigate("/novita")
+    shell.navigate("/oggi")
+    assert shell.notice.visible and "Nuova grafica in arrivo" in " ".join(texts(shell.notice.content))
+    shell.notice.content.content.controls[-1].on_click(None)  # the cross: shrinks to the pill
+    assert novita.graphics_notice_small(ready) and "In arrivo" in " ".join(texts(shell.notice.content))
+    shell.navigate("/scrivi/pensiero")
+    assert not shell.notice.visible

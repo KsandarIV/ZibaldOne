@@ -24,7 +24,7 @@ from zibaldone.core.brand import APP_NAME, mascot_for
 from zibaldone.core.privacy import NOTICE_VERSION
 from zibaldone.storage.database import StoreError
 from zibaldone.storage.settings import SettingsError, has_consent
-from zibaldone.ui import apk_update, services
+from zibaldone.ui import apk_update, novita, services
 from zibaldone.ui import theme as T
 from zibaldone.ui import widgets as W
 from zibaldone.ui.context import AppContext
@@ -39,6 +39,7 @@ UPDATE_CHECK_DELAY_SECONDS = 5
 REMINDER_INTERVAL_SECONDS = 300
 EXIT_WINDOW_SECONDS = 2.0  # the second Android back within this leaves the app
 HISTORY_KEEP = 50
+EDITOR_SCREENS = frozenset({"scrivi", "modifica", "modello", "citazione_scrivi"})  # no notice while writing
 
 
 class Shell:
@@ -66,7 +67,8 @@ class Shell:
         self.mounted: Optional[tuple] = None  # (layout, with_nav) currently on screen
         self.body = ft.Container(expand=True, bgcolor=T.BG)
         self.strip = ft.Container(visible=False, right=10, bottom=8)  # «stai usando l'app senza backup», over the page, bottom right
-        self.stage = ft.Stack([self.body, self.strip], expand=True)
+        self.notice = ft.Container(visible=False)  # «nuova grafica in arrivo»: a thin row above the page, never over it
+        self.stage = ft.Stack([ft.Column([self.notice, self.body], spacing=0, expand=True), self.strip], expand=True)
         self.rail: Optional[ft.NavigationRail] = None
         self.bar: Optional[ft.NavigationBar] = None
         self.notifier = services.InAppNotifier()
@@ -237,6 +239,7 @@ class Shell:
         self.body.content = control
         with_nav = route.screen not in ONBOARDING_SCREENS
         self.refresh_strip(with_nav)
+        self.refresh_notice(with_nav and route.screen not in EDITOR_SCREENS)
         if self.mounted != (self.layout, with_nav):
             self.mount(with_nav)
         else:
@@ -323,6 +326,43 @@ class Shell:
             border=ft.Border.all(1, W.fade(T.ERROR, 0.6)),
             border_radius=T.RADIUS_SMALL,
             on_click=self.no_backup_options,
+        )
+
+    def refresh_notice(self, allowed: bool) -> None:
+        """The announcement of the new graphics, on the main screens only; the cross shrinks it to a pill, a tap on the pill opens it again."""
+        show = allowed and novita.graphics_notice_due(self.folder)
+        self.notice.visible = show
+        if not show:
+            return
+        small = novita.graphics_notice_small(self.folder)
+
+        def toggle(_: Any) -> None:
+            novita.set_graphics_notice_small(self.folder, not small)
+            self.refresh_notice(True)
+            self.page.update()
+
+        if small:
+            self.notice.content = ft.Row(
+                [ft.Container(
+                    ft.Row([ft.Icon(ft.Icons.AUTO_AWESOME, size=14, color=T.ACCENT), ft.Text("In arrivo", size=11, color=T.TEXT_DIM)], spacing=4, tight=True),
+                    padding=ft.Padding.symmetric(horizontal=8, vertical=3), bgcolor=T.PANEL_HIGH, border_radius=T.RADIUS_SMALL, on_click=toggle,
+                    tooltip="Nuova grafica in arrivo",
+                )],
+                alignment=ft.MainAxisAlignment.END,
+            )
+            self.notice.padding = ft.Padding.only(right=10, top=4)
+            return
+        self.notice.padding = ft.Padding.symmetric(horizontal=10, vertical=4)
+        self.notice.content = ft.Container(
+            ft.Row(
+                [
+                    ft.Icon(ft.Icons.AUTO_AWESOME, size=14, color=T.ACCENT),
+                    ft.Text("Nuova grafica in arrivo con la 0.4.0", size=12, color=T.TEXT_DIM, expand=True),
+                    ft.IconButton(ft.Icons.CLOSE, icon_size=14, icon_color=T.TEXT_DIM, tooltip="Riduci", on_click=toggle, width=28, height=28),
+                ],
+                spacing=6, vertical_alignment=ft.CrossAxisAlignment.CENTER,
+            ),
+            padding=ft.Padding.only(left=10), bgcolor=T.PANEL_HIGH, border_radius=T.RADIUS_SMALL,
         )
 
     def no_backup_options(self, _: Any = None) -> None:
