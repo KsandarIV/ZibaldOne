@@ -150,6 +150,7 @@ def test_every_screen_builds_headless(ready: Path, wide: bool) -> None:
         "/aree", "/aree/salute", "/aree/svago", "/scrivi/checkin_area/salute", "/scrivi/riflessione/lavoro",
         f"/persone/{known['persona']}", f"/persone/{known['libro']}", "/persone/nonesiste",
         "/albero", "/rete", "/rete/famiglia", "/finanze", "/finanze/2026-09", "/abitudini", "/viste", "/viste/nonesiste",
+        "/citazione/c012", "/citazione/c999", "/citazione/c012/scrivi/riflessione_pensiero",
     ]
     paths += [f"/scrivi/{slug}" for slug in ("sera", "aree", "mattina", "libro", "serie", "incontro", "persona", "desiderio")]
     paths += [f"/organon/{part}" for part in ("parresia", "daimon", "mnemosyne", "nuvole", "velo", "personalizza", "info")]
@@ -162,7 +163,7 @@ def test_every_screen_builds_headless(ready: Path, wide: bool) -> None:
 
 def test_screens_cover_every_route_kind() -> None:
     assert ONBOARDING_SCREENS <= set(SCREENS)
-    assert {"oggi", "voci", "voce", "scrivi", "modifica", "collezioni", "modelli", "modello", "scuole", "grafo", "theoria", "finanze", "abitudini", "viste", "vista", "aree", "area", "persona", "albero", "rete", "organon", "parte"} <= set(SCREENS)
+    assert {"oggi", "voci", "voce", "scrivi", "modifica", "collezioni", "modelli", "modello", "scuole", "grafo", "theoria", "finanze", "abitudini", "viste", "vista", "aree", "area", "persona", "albero", "rete", "organon", "parte", "citazione", "citazione_scrivi"} <= set(SCREENS)
 
 
 def test_missing_entry_and_template_say_so_gently(ready: Path) -> None:
@@ -1482,3 +1483,15 @@ def test_area_pages_offer_ideas_for_studio_svago_and_sociale(ready: Path) -> Non
     click(button(control, "Proponimi qualcosa"))
     assert len([line for line in texts(control) if "persone" in line.lower()]) >= 1
     assert not [line for line in texts(control) if line.startswith("Scrivi un numero")]
+
+
+def test_quote_page_writes_a_reflection_from_the_base_template(ready: Path) -> None:
+    ctx = AppContext(ready)
+    shown = texts(SCREENS["citazione"](ctx, parse_route("/citazione/c012")))
+    lowered = [text.lower() for text in shown]
+    assert "da dove viene" in lowered and "fonte" in lowered and "uno spunto" in lowered
+    click(button(SCREENS["citazione"](ctx, parse_route("/citazione/c012")), "Scrivi la tua riflessione"))
+    with Store.open(ready) as store:
+        assert store.find_template("riflessione_pensiero") is not None
+    form = SCREENS["citazione_scrivi"](ctx, parse_route("/citazione/c012/scrivi/riflessione_pensiero"))
+    assert any("La mia riflessione" in text for text in texts(form))

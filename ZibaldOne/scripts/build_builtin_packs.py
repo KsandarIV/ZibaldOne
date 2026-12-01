@@ -278,6 +278,20 @@ PERSONE = {
 }
 
 
+RIFLESSIONE = {
+    "id": "zibaldone.riflessione",
+    "name": "Riflessione sul pensiero",
+    "description": "Il modello di base per scrivere a partire dal pensiero del giorno: la citazione, lo spunto che l'accompagnava e la tua riflessione.",
+    "templates": [
+        {
+            "slug": "riflessione_pensiero", "name": "Riflessione", "category": "diario", "icon": "FORMAT_QUOTE", "color": "#8A2BE2", "area": "personale",
+            "description": "Scrivi a partire dal pensiero del giorno: la citazione e lo spunto restano nella voce.",
+            "blocks": [block("citazione", "quote", "Il pensiero"), block("riflessione", "longtext", "La mia riflessione")],
+        },
+    ],
+}
+
+
 def build(spec):
     templates = [Template.from_dict(template) for template in spec["templates"]]
     return Pack(spec["id"], spec["name"], spec.get("version", "1.0.0"), templates, AUTHOR, LICENSE, spec["description"]).validate()
@@ -285,7 +299,7 @@ def build(spec):
 
 def main() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    for spec in (DIARIO, COLLEZIONI, IO, PERSONE):
+    for spec in (DIARIO, COLLEZIONI, IO, PERSONE, RIFLESSIONE):
         path = write_pack_file(build(spec), OUTPUT / f"{spec['id'].split('.')[-1]}.zbpack.json")
         print(f"scritto {path.relative_to(ROOT)}")
 

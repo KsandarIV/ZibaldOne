@@ -3,6 +3,8 @@
 Tutte le modifiche rilevanti di ZibaldOne. Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni [SemVer](https://semver.org/lang/it/).
 
 ## [Unreleased]
+### Aggiunto
+- Citazioni del giorno: 366 citazioni con contesto, fonte, traduttore e link all'originale; da 1 a 6 spunti ciascuna, uno alla volta; scheda `/citazione/<id>`; rotazione (almeno 7 giorni prima di un ritorno, spunti non ancora visti); registro dei giorni nel database (schema 4); blocco «Citazione» e modello «Riflessione» (KAN-158).
 
 ## [0.3.6] — 2026-11-25
 Release unica che raccoglie il lavoro delle versioni 0.3.4, 0.3.5 e 0.3.6 (nessuna release intermedia).

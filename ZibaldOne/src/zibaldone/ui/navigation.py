@@ -4,7 +4,7 @@ Every screen has a route, so the app can start on any of them (handy for
 tests and screenshots): `/oggi`, `/voci`, `/voci/<id>`, `/voci/<id>/modifica`,
 `/scrivi/<modello>`, `/scrivi/<modello>/<area>`, `/collezioni`, `/collezioni/<modello>`, `/modelli`,
 `/modelli/nuovo`, `/modelli/<modello>`, `/scuole`, `/aree`, `/aree/<area>`,
-`/persone/<id>`, `/finanze`, `/finanze/<AAAA-MM>`, `/abitudini`, `/viste`, `/viste/<id>`, `/albero`, `/rete`, `/rete/<area>`, `/organon`, `/organon/<parte>`.
+`/citazione/<id>`, `/citazione/<id>/scrivi/<modello>`, `/persone/<id>`, `/finanze`, `/finanze/<AAAA-MM>`, `/abitudini`, `/viste`, `/viste/<id>`, `/albero`, `/rete`, `/rete/<area>`, `/organon`, `/organon/<parte>`.
 """
 
 import re
@@ -128,6 +128,8 @@ def route_path(screen: str, arg: str = "", extra: str = "") -> str:
         "aree": "/aree",
         "area": f"/aree/{arg}",
         "persona": f"/persone/{arg}",
+        "citazione": f"/citazione/{arg}",
+        "citazione_scrivi": f"/citazione/{arg}/scrivi/{extra}",
         "albero": "/albero",
         "rete": f"/rete/{arg}" if arg else "/rete",
         "modello": f"/modelli/{arg or 'nuovo'}",
@@ -173,6 +175,10 @@ def parse_route(path: Optional[str]) -> Route:
         return Route("scrivi", "", rest[0])
     if head == "scrivi" and len(rest) == 2 and rest[1].lower() in AREAS:
         return Route("scrivi", "", rest[0], rest[1].lower())
+    if head == "citazione" and len(rest) == 1 and re.match(r"^c\d{3}$", rest[0]):
+        return Route("citazione", "oggi", rest[0])
+    if head == "citazione" and len(rest) == 3 and rest[1] == "scrivi" and re.match(r"^c\d{3}$", rest[0]):
+        return Route("citazione_scrivi", "", rest[0], rest[2])
     if head == "aree" and not rest:
         return Route("aree", "oggi")
     if head == "aree" and len(rest) == 1 and rest[0].lower() in AREAS:

@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "zibaldone.riflessione",
+  "name": "Riflessione sul pensiero",
+  "version": "1.0.0",
+  "author": "ZibaldOne",
+  "license": "CC0-1.0",
+  "description": "Il modello di base per scrivere a partire dal pensiero del giorno: la citazione, lo spunto che l'accompagnava e la tua riflessione.",
+  "required_blocks": [
+    "longtext",
+    "quote"
+  ],
+  "templates": [
+    {
+      "slug": "riflessione_pensiero",
+      "name": "Riflessione",
+      "blocks": [
+        {
+          "key": "citazione",
+          "type": "quote",
+          "label": "Il pensiero"
+        },
+        {
+          "key": "riflessione",
+          "type": "longtext",
+          "label": "La mia riflessione"
+        }
+      ],
+      "description": "Scrivi a partire dal pensiero del giorno: la citazione e lo spunto restano nella voce.",
+      "icon": "FORMAT_QUOTE",
+      "color": "#8A2BE2",
+      "category": "diario",
+      "area": "personale"
+    }
+  ]
+}

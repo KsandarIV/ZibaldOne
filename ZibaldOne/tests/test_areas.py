@@ -212,7 +212,7 @@ def test_a_schema_2_database_gets_the_areas(isolated_data_dir) -> None:
     connection.commit()
     connection.close()
     with Store.open(isolated_data_dir) as migrated:
-        assert migrated.schema_version == len(MIGRATIONS) == 3
+        assert migrated.schema_version == len(MIGRATIONS) == 4
         old = migrated.get_entry("aaaa")
         assert old.area == "" and migrated.areas_of(old.id) == ["svago"]
         assert migrated.area_counts() == {"svago": 1}

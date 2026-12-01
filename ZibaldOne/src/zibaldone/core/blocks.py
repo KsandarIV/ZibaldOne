@@ -699,6 +699,42 @@ class FavoriteBlock(BlockType):
         return value is None or value is False
 
 
+class QuoteBlock(BlockType):
+    """0.3.6.1: a quote of the day tied to the entry, with the prompt it came with. The value is `{"id": "c012", "prompt": "c012.2"}`."""
+
+    name = "quote"
+    label = "Citazione"
+    description = "una citazione del pensiero del giorno, con lo spunto che l'accompagnava"
+    nickname = "Apoftegma"
+    nickname_source = "il detto memorabile dei sapienti antichi, che Plutarco raccolse in un libro"
+    options = {}
+
+    def normalize(self, value: Any, options: Dict[str, Any]) -> Dict[str, str]:
+        if isinstance(value, str):
+            value = {"id": value}
+        if not isinstance(value, dict) or set(value) - {"id", "prompt"}:
+            raise ValueError("una citazione è un identificativo, per esempio c012")
+        quote_id = str(value.get("id", "")).strip()
+        if not re.match(r"^c\d{3}$", quote_id):
+            raise ValueError(f"'{quote_id}' non è l'identificativo di una citazione (per esempio c012)")
+        result = {"id": quote_id}
+        prompt = str(value.get("prompt", "")).strip()
+        if prompt:
+            if not re.match(rf"^{quote_id}\.\d{{1,2}}$", prompt):
+                raise ValueError(f"'{prompt}' non è uno spunto di {quote_id}")
+            result["prompt"] = prompt
+        return result
+
+    def to_text(self, value: Any, options: Dict[str, Any]) -> str:
+        from zibaldone.core.quotes import find_quote
+
+        quote = find_quote(value.get("id", "")) if isinstance(value, dict) else None
+        if quote is None:
+            return "citazione"
+        prompt = quote.prompt(value.get("prompt", ""))
+        return f"«{quote.text}» — {quote.author}" + (f" · {prompt.text}" if prompt else "")
+
+
 class HistoryBlock(BlockType):
     """A running list of dated amounts (income positive, expenses negative) that totals itself (0.3.5)."""
 
@@ -775,6 +811,7 @@ BLOCK_TYPES: Dict[str, BlockType] = {
         SecretBlock(),
         MediaBlock(),
         FavoriteBlock(),
+        QuoteBlock(),
         HistoryBlock(),
     )
 }

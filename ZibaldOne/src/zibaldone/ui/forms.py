@@ -48,6 +48,7 @@ HINTS: Dict[str, str] = {
     "secret": "cifrato con la tua chiave: resta fuori da ricerca, esportazioni e IA",
     "media": "foto, video, audio o documenti, fino a 100 MB l'uno",
     "favorite": "tocca il cuore per segnarlo tra i preferiti",
+    "quote": "usa il pensiero di oggi, con lo spunto che ti ha dato",
     "history": "scrivi l'importo (con il meno se è un'uscita) e, se vuoi, una descrizione",
 }
 

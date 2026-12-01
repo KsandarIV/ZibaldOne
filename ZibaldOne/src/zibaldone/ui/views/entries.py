@@ -10,6 +10,7 @@ from zibaldone.core.blocks import history_totals
 from zibaldone.core import views as V
 from zibaldone.core.brand import mascot_for
 from zibaldone.core.links import is_person_template
+from zibaldone.core.quotes import find_quote
 from zibaldone.storage.database import StoreError
 from zibaldone.ui import drafts, forms
 from zibaldone.ui import theme as T
@@ -300,6 +301,18 @@ def _dates_line(value: Any) -> str:
     return " · ".join(parts)
 
 
+def _quote_view(ctx: AppContext, value: Any) -> ft.Control:
+    """0.3.6.1: the quote of an entry and its prompt; a tap opens the page of the quote."""
+    quote = find_quote(str(value.get("id", ""))) if isinstance(value, dict) else None
+    if quote is None:
+        return W.body("Questa citazione non c'è più.", dim=True)
+    prompt = quote.prompt(str(value.get("prompt", "")))
+    lines: List[ft.Control] = [ft.Text(f"«{quote.text}»", size=16, italic=True, color=T.TEXT), W.caption(f"— {quote.author}, {quote.work}")]
+    if prompt is not None:
+        lines.append(W.body(f"Spunto: {prompt.text}", dim=True))
+    return W.panel(ft.Column(lines, spacing=4), on_click=lambda _: ctx.go(f"/citazione/{quote.id}"))
+
+
 def _block_view(ctx: AppContext, block: vm.DetailBlock) -> ft.Control:
     kind, value, options = block.type, block.value, block.options
     if kind == "secret":
@@ -308,6 +321,8 @@ def _block_view(ctx: AppContext, block: vm.DetailBlock) -> ft.Control:
         return attachment_list(ctx, value)
     if kind == "favorite":
         return ft.Row([W.pill("sì", T.ACCENT_2, icon="FAVORITE")])
+    if kind == "quote":
+        return _quote_view(ctx, value)
     if kind == "longtext" and options.get("spoiler"):
         return _spoiler_view(ctx, block.text)
     if kind == "rating":

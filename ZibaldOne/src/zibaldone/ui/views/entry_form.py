@@ -14,6 +14,7 @@ import flet as ft
 from zibaldone.core import secrets
 from zibaldone.core.blocks import history_totals
 from zibaldone.core.brand import mascot_for
+from zibaldone.core.quotes import find_quote
 from zibaldone.core.templates import BlockSpec, Entry, Template
 from zibaldone.storage.database import StoreError
 from zibaldone.ui import cloud_model as cm
@@ -24,7 +25,7 @@ from zibaldone.ui import viewmodels as vm
 from zibaldone.ui import widgets as W
 from zibaldone.ui.context import AppContext
 from zibaldone.ui.navigation import Route
-from zibaldone.storage import media
+from zibaldone.storage import media, quote_log
 from zibaldone.ui.views.common import not_found, pick_date
 from zibaldone.ui.views.media_view import attachment_list
 from zibaldone.ui.views.vault import unlock_secrets, vault_of
@@ -119,6 +120,42 @@ class FavoriteEditor(FieldEditor):
 
     def toggle(self, _: Any) -> None:
         self.state = None if self.state else True
+        self._redraw()
+
+
+class QuoteEditor(FieldEditor):
+    """0.3.6.1: the quote tied to the entry, with its prompt; «Usa il pensiero di oggi» fills it."""
+
+    def build(self) -> ft.Control:
+        self.holder = ft.Column(spacing=8)
+        self._redraw(update=False)
+        return self.holder
+
+    def _redraw(self, update: bool = True) -> None:
+        quote = find_quote(str(self.state.get("id", ""))) if isinstance(self.state, dict) else None
+        if quote is not None:
+            prompt = quote.prompt(str(self.state.get("prompt", "")))
+            lines: List[ft.Control] = [ft.Text(f"«{quote.text}»", size=16, italic=True, color=T.TEXT), W.caption(f"— {quote.author}, {quote.work}")]
+            if prompt is not None:
+                lines.append(W.body(f"Spunto: {prompt.text}", dim=True))
+            self.holder.controls = [W.panel(ft.Column(lines, spacing=4)), ft.Row([W.text_button("Togli la citazione", self.remove, color=T.TEXT_DIM)])]
+        else:
+            self.holder.controls = [W.secondary_button("Usa il pensiero di oggi", self.use_today, icon="FORMAT_QUOTE")]
+        if update:
+            self.ctx.update(self.holder)
+
+    def use_today(self, _: Any) -> None:
+        with self.ctx.store() as store:
+            shown = quote_log.daily_quote(store, self.ctx.now().date().isoformat())
+        if shown is None:
+            self.ctx.toast("Non ci sono citazioni da usare.", error=True)
+            return
+        quote, prompt = shown
+        self.state = {"id": quote.id, **({"prompt": prompt.id} if prompt else {})}
+        self._redraw()
+
+    def remove(self, _: Any) -> None:
+        self.state = None
         self._redraw()
 
 
@@ -590,18 +627,19 @@ EDITORS: Dict[str, Callable[["EntryForm", BlockSpec], FieldEditor]] = {
     "secret": SecretEditor,
     "media": MediaEditor,
     "favorite": FavoriteEditor,
+    "quote": QuoteEditor,
     "history": HistoryEditor,
 }
 
 
 class EntryForm:
-    def __init__(self, ctx: AppContext, template: Template, entry: Optional[Entry] = None, area: str = "", draft: Optional[Dict[str, Any]] = None) -> None:
+    def __init__(self, ctx: AppContext, template: Template, entry: Optional[Entry] = None, area: str = "", draft: Optional[Dict[str, Any]] = None, prefill: Optional[Dict[str, Any]] = None) -> None:
         self.ctx = ctx
         self.template = template
         self.entry = entry
         self.draft_key = drafts.key_of(template.slug, entry.id if entry else "")
         self.area = entry.area if entry else area  # 0.2.0: '' = the template's area
-        values = dict(entry.values) if entry else {}
+        values = dict(entry.values) if entry else dict(prefill or {})  # prefill: a new entry that starts with some values (a quote, 0.3.6.1)
         self.day = entry.day if entry else ctx.now().date().isoformat()
         if draft is not None:  # the draft holds every block it keeps: a block missing from it was emptied
             left_out = {spec.key for spec in template.blocks if spec.type in drafts.KEPT_OUT}

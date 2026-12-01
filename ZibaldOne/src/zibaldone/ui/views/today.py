@@ -154,7 +154,7 @@ def _tile(ctx: AppContext, key: str, model: vm.TodayModel, tiles: Dict[str, Opti
     if key == "promemoria":
         return _reminder_banner(ctx, model.reminder) if model.reminder is not None else None
     if key == "citazione":
-        return _quote(model.quote)
+        return _quote(ctx, model.quote, model.quote_id)
     if key == "stoa":
         return _moments(ctx, model)
     if key == "aree":
@@ -205,25 +205,26 @@ def _reminder_banner(ctx: AppContext, banner: vm.ReminderBanner) -> ft.Control:
     )
 
 
-def _quote(quote: Any) -> ft.Control:
-    return W.panel(
-        ft.Row(
-            [
-                ft.Icon(ft.Icons.FORMAT_QUOTE, color=T.ACCENT, size=26),
-                ft.Column(
-                    [
-                        W.caption("Pensiero del giorno"),
-                        ft.Text(f"«{quote.text}»", size=18, italic=True, color=T.TEXT),
-                        W.caption(f"— {quote.author}, {quote.source}"),
-                    ],
-                    spacing=4,
-                    expand=True,
-                ),
-            ],
-            spacing=12,
-            vertical_alignment=ft.CrossAxisAlignment.START,
-        )
+def _quote(ctx: AppContext, quote: Any, quote_id: str) -> ft.Control:
+    """The quote of the day; a tap opens its page (0.3.6.1). Without a quote id (data file missing) it is only text."""
+    row = ft.Row(
+        [
+            ft.Icon(ft.Icons.FORMAT_QUOTE, color=T.ACCENT, size=26),
+            ft.Column(
+                [
+                    W.caption("Pensiero del giorno"),
+                    ft.Text(f"«{quote.text}»", size=18, italic=True, color=T.TEXT),
+                    W.caption(f"— {quote.author}, {quote.source}"),
+                ],
+                spacing=4,
+                expand=True,
+            ),
+            *([ft.Icon(ft.Icons.CHEVRON_RIGHT, color=T.TEXT_DIM, size=22)] if quote_id else []),
+        ],
+        spacing=12,
+        vertical_alignment=ft.CrossAxisAlignment.START,
     )
+    return W.panel(row, on_click=(lambda _: ctx.go(f"/citazione/{quote_id}")) if quote_id else None)
 
 
 def _moment_card(ctx: AppContext, card: vm.MomentCard) -> ft.Control:
