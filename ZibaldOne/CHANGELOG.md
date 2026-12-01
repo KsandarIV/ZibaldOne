@@ -3,6 +3,11 @@
 Tutte le modifiche rilevanti di ZibaldOne. Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni [SemVer](https://semver.org/lang/it/).
 
 ## [Unreleased]
+### Aggiunto
+- Windows: «Scarica» aggiorna l'app da sola (scarica lo zip, controlla l'impronta, sostituisce i file e si riapre); i dati in AppData non si toccano.
+### Corretto
+- Android: «Scarica» non cade più nel browser per l'errore «an integer is required» (richiesta di avanzamento al download manager).
+- L'indirizzo dei controlli aggiornamenti punta al repository `ZibaldOne` e non più al vecchio nome.
 
 ## [0.3.6.1] — 2026-12-01
 ### Aggiunto

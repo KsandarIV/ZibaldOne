@@ -16,7 +16,7 @@ from zibaldone import __version__
 from zibaldone.cloud.http import CloudError, HttpClient, UrllibHttp, error_detail
 from zibaldone.storage.settings import SettingsError, load_settings, save_settings
 
-REPOSITORY = "KsandarIV/Project-Two-Code"
+REPOSITORY = "KsandarIV/ZibaldOne"
 RELEASES_API = f"https://api.github.com/repos/{REPOSITORY}/releases?per_page=30"
 RELEASES_PAGE = f"https://github.com/{REPOSITORY}/releases"
 TAG_PREFIX = "zibaldone-v"
@@ -34,6 +34,8 @@ class Release:
     apk_url: Optional[str] = None
     published_at: str = ""
     notes: str = ""
+    zip_url: Optional[str] = None  # the Windows zip, for the in-app update
+    zip_sha256: str = ""  # GitHub's `digest` of that asset ("sha256:…"), empty when it does not give one
 
 
 def parse_version(text: str) -> Tuple[int, int, int, int]:
@@ -74,7 +76,14 @@ def releases_from(data: Any) -> List[Release]:
             (asset.get("browser_download_url") for asset in item.get("assets") or [] if str(asset.get("name", "")).endswith(".apk")),
             None,
         )
-        found.append(Release(version, tag, item.get("html_url") or RELEASES_PAGE, apk, item.get("published_at") or "", (item.get("body") or "")[:2000]))
+        windows = next((asset for asset in item.get("assets") or [] if str(asset.get("name", "")).endswith("-windows.zip")), None) or {}
+        digest = str(windows.get("digest") or "")
+        found.append(
+            Release(
+                version, tag, item.get("html_url") or RELEASES_PAGE, apk, item.get("published_at") or "", (item.get("body") or "")[:2000],
+                windows.get("browser_download_url"), digest[7:] if digest.startswith("sha256:") else "",
+            )
+        )
     return sorted(found, key=lambda release: parse_version(release.version), reverse=True)
 
 
