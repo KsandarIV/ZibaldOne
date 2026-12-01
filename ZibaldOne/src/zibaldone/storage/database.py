@@ -148,6 +148,20 @@ MIGRATIONS: Sequence[str] = (
     );
     CREATE INDEX entry_areas_by_area ON entry_areas(area);
     """,
+    # 4 — 0.3.6.1: the quotes of the day (which quote and prompt each day showed, and every prompt seen).
+    """
+    CREATE TABLE quote_days (
+        day TEXT PRIMARY KEY,
+        quote TEXT NOT NULL,
+        prompt TEXT NOT NULL DEFAULT ''
+    );
+    CREATE TABLE quote_views (
+        quote TEXT NOT NULL,
+        prompt TEXT NOT NULL,
+        day TEXT NOT NULL,
+        PRIMARY KEY (quote, prompt, day)
+    );
+    """,
 )
 
 # Python steps run right after a migration, inside its transaction (method names).

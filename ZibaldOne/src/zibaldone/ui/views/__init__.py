@@ -10,7 +10,7 @@ import flet as ft
 
 from zibaldone.ui.context import AppContext
 from zibaldone.ui.navigation import Route
-from zibaldone.ui.views import areas, collections, encryption, entries, entry_form, finance, graph, habits, novita_view, onboarding, people, saved_views, settings, stats, template_editor, templates, today
+from zibaldone.ui.views import areas, collections, encryption, entries, entry_form, finance, graph, habits, novita_view, onboarding, people, quote_view, saved_views, settings, stats, template_editor, templates, today
 
 Builder = Callable[[AppContext, Route], ft.Control]
 
@@ -35,6 +35,8 @@ SCREENS: Dict[str, Builder] = {
     "aree": areas.build_overview,
     "area": areas.build_area,
     "persona": people.build_person,
+    "citazione": quote_view.build,
+    "citazione_scrivi": quote_view.build_write,
     "albero": people.build_tree,
     "rete": people.build_network,
     "organon": settings.build_index,

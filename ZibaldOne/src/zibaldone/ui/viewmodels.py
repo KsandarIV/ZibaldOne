@@ -17,11 +17,12 @@ from zibaldone.core import people as agora
 from zibaldone.core import relations as legami
 from zibaldone.core.blocks import BLOCK_TYPES, PROGRESS_STATUSES, is_number
 from zibaldone.core.collection_filter import CollectionFilter, filter_entries
-from zibaldone.core.brand import AREAS, MASCOTS, Mascot, Quote, mascot_for, quote_of_the_day
+from zibaldone.core.brand import AREAS, MASCOTS, Mascot, mascot_for, quote_of_the_day
 from zibaldone.core.packs import InstallPlan, Pack, build_pack, write_pack_file
 from zibaldone.core.stats import long_date
 from zibaldone.core.reminders import MOMENT_LABELS, MOMENTS, WEEKDAY_NAMES, MomentConfig, QuietHours, ReminderConfig, night_prompt
 from zibaldone.core.templates import SLUG, BlockSpec, Entry, Template, slugify, validate_values
+from zibaldone.storage import quote_log
 from zibaldone.ui import forms
 from zibaldone.ui.theme import ACCENT, CATEGORICAL, TEXT_DIM, color_or
 
@@ -246,7 +247,8 @@ class TodayModel:
     today: date
     date_label: str
     greeting: str
-    quote: Quote
+    quote: Any  # the quote of the day (`core.quotes.Quote`), or a brand quote if the data file is missing
+    quote_id: str
     reminder: Optional[ReminderBanner]
     moments: Tuple[MomentCard, ...]
     areas: AreaCheckin
@@ -317,11 +319,14 @@ def build_today(
     night = night_prompt(now) if banner is None else None  # a moment banner wins; the night one needs the model installed
     if night is not None and night.template in templates:
         banner = ReminderBanner(night.template, night.title, night.body, night=True)
+    shown = quote_log.daily_quote(store, today.isoformat())
+    quote, quote_id = (shown[0], shown[0].id) if shown else (quote_of_the_day(today), "")
     return TodayModel(
         today=today,
         date_label=italian_date(today),
         greeting=greeting(now),
-        quote=quote_of_the_day(today),
+        quote=quote,
+        quote_id=quote_id,
         reminder=banner,
         moments=tuple(moments),
         areas=areas,
@@ -740,6 +745,7 @@ OPTION_FIELDS: Dict[str, Tuple[OptionField, ...]] = {
     ),
     "media": (OptionField("max_items", "File al massimo", "int", "50 di base"),),
     "favorite": (),
+    "quote": (),
     "history": (OptionField("unit", "Unità", "text", "per esempio €"), OptionField("max_items", "Movimenti al massimo", "int", "500 di base")),
 }
 
