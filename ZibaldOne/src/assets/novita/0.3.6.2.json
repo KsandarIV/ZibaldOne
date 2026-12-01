@@ -1,0 +1,15 @@
+{
+  "versione": "0.3.6.2",
+  "data": "2026-12-01",
+  "titolo": "Aggiornare l'app dal pulsante «Scarica»",
+  "voci": [
+    {
+      "tipo": "nuovo",
+      "testo": "Su Windows «Scarica» aggiorna ZibaldOne da solo: scarica la versione nuova, l'app si chiude e si riapre aggiornata. I tuoi dati restano dove sono. Funziona dall'aggiornamento successivo a questo."
+    },
+    {
+      "tipo": "corretto",
+      "testo": "Su Android «Scarica» non ti porta più su GitHub: scarica l'aggiornamento e apre direttamente l'installazione."
+    }
+  ]
+}
