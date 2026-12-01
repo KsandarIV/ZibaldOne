@@ -3,6 +3,9 @@
 Tutte le modifiche rilevanti di ZibaldOne. Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni [SemVer](https://semver.org/lang/it/).
 
 ## [Unreleased]
+
+## [0.3.6.2] — 2026-12-01
+Mini patch: il pulsante «Scarica» aggiorna l'app (KAN-161).
 ### Aggiunto
 - Windows: «Scarica» aggiorna l'app da sola (scarica lo zip, controlla l'impronta, sostituisce i file e si riapre); i dati in AppData non si toccano.
 ### Corretto
