@@ -42,9 +42,10 @@ class AndroidDownloads:
     """DownloadManager and the installer intent, through pyjnius."""
 
     def __init__(self) -> None:
-        from jnius import autoclass, cast  # only in the Android build
+        from jnius import autoclass, cast, jarray  # only in the Android build
 
         self.autoclass = autoclass
+        self.jarray = jarray
         host = os.environ.get("MAIN_ACTIVITY_HOST_CLASS_NAME", "")
         if not host:
             raise RuntimeError("Flet activity not found")
@@ -75,7 +76,7 @@ class AndroidDownloads:
 
     def progress(self, download_id: int) -> Progress:
         query = self.autoclass("android.app.DownloadManager$Query")()
-        query.setFilterById([download_id])
+        query.setFilterById(self.jarray("j")([download_id]))  # a Java long[]: a Python list gave «TypeError: an integer is required» on the phone
         cursor = self.manager.query(query)
         try:
             if cursor is None or not cursor.moveToFirst():
@@ -127,8 +128,11 @@ def fetch(ctx: Any, release: Any) -> None:
 
     The Java calls stay on the app's event loop (one thread, attached to Java once), and each is quick.
     """
-    from zibaldone.ui import services
+    from zibaldone.ui import services, win_update
 
+    if win_update.available(release):
+        win_update.fetch(ctx, release)
+        return
     android = services.running_on_android()
     link = release.apk_url if android and release.apk_url else release.page_url
     if ctx.memory.get("apk_download"):
