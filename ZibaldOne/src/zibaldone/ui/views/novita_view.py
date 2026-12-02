@@ -4,7 +4,7 @@ from typing import List
 
 import flet as ft
 
-from zibaldone.ui import novita
+from zibaldone.ui import novita, services
 from zibaldone.ui import theme as T
 from zibaldone.ui import widgets as W
 from zibaldone.ui.context import AppContext
@@ -16,6 +16,7 @@ KIND_COLORS = {"nuovo": T.ACCENT, "migliorato": T.ACCENT_2, "corretto": T.TEXT_D
 def build(ctx: AppContext, route: Route) -> ft.Control:
     releases = novita.load_releases()[:1]
     novita.mark_seen(ctx.folder, releases)
+    services.save_ui_settings(ctx.folder, **{novita.GRAPHICS_OPENED_KEY: True})
     controls: List[ft.Control] = [W.screen_header("Novità", "Neon", "cosa è arrivato con l'ultima versione", on_back=ctx.back)]
     if not releases:
         controls.append(W.empty_state("Nessuna novità da mostrare, per ora.", "AUTO_AWESOME"))
