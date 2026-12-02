@@ -19,6 +19,7 @@ Un **blocco** è un tipo di campo con le sue regole. Ogni modello è una lista o
 | `favorite` | un cuore: preferito o no (dalla 0.2.5) | nessuna | `sì`, `no` |
 | `media` | foto, video, audio e documenti allegati (dalla 0.2.4) | `max_items` (di base 50) | non da `--set`: `zbone allegati aggiungi VOCE FILE` |
 | `history` | un elenco di movimenti con data (entrate positive, uscite negative) che calcola da solo entrate, uscite e saldo (dalla 0.3.5) | `unit`, `max_items` (di base 500) | `2026-11-01 +1200 stipendio; -35,5 cena` (senza data vale oggi) |
+| `quote` | una citazione del pensiero del giorno, con lo spunto che l'accompagnava (dalla 0.3.6.1) | nessuna | `c012` (l'identificativo della citazione) |
 | `secret` | testo cifrato con la tua chiave (dalla 0.2.3) | `level` (`protetto` di base, o `massimo`), `multiline`, `placeholder`, `format` (`importo` o `saldo`: un importo di denaro, dalla 0.2.6) | un testo qualsiasi; con `multiline`, `\n` va a capo |
 
 ## Regole comuni
